@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kasir Mini Cafe ☕</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════ -->
+  <header class="app-header">
+    <div class="header-brand">
+      <span class="header-icon">☕</span>
+      <div>
+        <h1>Kasir Mini Cafe</h1>
+        <p class="header-sub">Point of Sales System</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-rekap" id="btn-open-rekap" title="Lihat Rekap Penjualan">
+        📊 Rekap Penjualan
+      </button>
+    </div>
+    <div class="header-time" id="live-clock"></div>
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       MAIN LAYOUT: Katalog | Panel Struk
+  ══════════════════════════════════════════ -->
+  <main class="app-layout">
+
+    <!-- ── KIRI: Katalog Menu ── -->
+    <section class="catalog-panel" aria-label="Katalog Menu">
+
+      <!-- Search bar -->
+      <div class="catalog-search-wrap">
+        <input
+          type="search"
+          id="menu-search"
+          class="catalog-search"
+          placeholder="🔍  Cari menu..."
+          autocomplete="off"
+        />
+      </div>
+
+      <!-- Category tabs -->
+      <nav class="category-tabs" role="tablist" aria-label="Kategori Menu">
+        <button class="tab-btn active" role="tab" data-category="all">Semua</button>
+        <button class="tab-btn coffee"     role="tab" data-category="coffee">☕ Coffee</button>
+        <button class="tab-btn non-coffee" role="tab" data-category="non-coffee">🧃 Non-Coffee</button>
+        <button class="tab-btn yakult"     role="tab" data-category="yakult">🥤 Yakult</button>
+        <button class="tab-btn manual"     role="tab" data-category="manual">🫖 Manual Brew</button>
+        <button class="tab-btn side-dish"  role="tab" data-category="side-dish">🍟 Side Dish</button>
+        <button class="tab-btn food"       role="tab" data-category="food">🍛 Food</button>
+      </nav>
+
+      <!-- Menu grid -->
+      <div class="menu-grid" id="menu-grid" role="list"></div>
+    </section>
+
+    <!-- ── KANAN: Panel Struk ── -->
+    <aside class="receipt-panel" aria-label="Panel Struk">
+
+      <!-- Identitas Pesanan -->
+      <div class="receipt-identity">
+        <h2 class="receipt-title">🧾 Struk Pesanan</h2>
+        <div class="identity-row">
+          <label for="customer-name">Nama / Meja</label>
+          <input
+            type="text"
+            id="customer-name"
+            placeholder="cth. Andi / Meja 3"
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <!-- Daftar Item -->
+      <div class="receipt-items-wrap">
+        <div class="receipt-items" id="receipt-items">
+          <div class="receipt-empty" id="receipt-empty">
+            <span>🛒</span>
+            <p>Belum ada pesanan.<br/>Pilih menu di sebelah kiri.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtotal + Diskon + PPN -->
+      <div class="receipt-summary">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="subtotal">Rp 0</span>
+        </div>
+        <div class="summary-row discount-row">
+          <label for="discount-input">Diskon (%)</label>
+          <input
+            type="number"
+            id="discount-input"
+            min="0"
+            max="100"
+            value="0"
+            placeholder="0"
+          />
+        </div>
+        <div class="summary-row discount-amount-row">
+          <span>Potongan</span>
+          <span id="discount-amount" class="discount-val">- Rp 0</span>
+        </div>
+        <div class="summary-row ppn-row">
+          <span>PPN 10%</span>
+          <span id="ppn-amount" class="ppn-val">+ Rp 0</span>
+        </div>
+        <div class="summary-row total-row">
+          <span>TOTAL</span>
+          <strong id="grand-total">Rp 0</strong>
+        </div>
+      </div>
+
+      <!-- Kalkulator Kembalian -->
+      <div class="payment-section">
+        <label for="cash-input">Uang Diterima (Rp)</label>
+        <input
+          type="number"
+          id="cash-input"
+          min="0"
+          placeholder="Ketik nominal..."
+        />
+        <div class="change-row">
+          <span>Kembalian</span>
+          <strong id="change-display" class="change-val">Rp 0</strong>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="receipt-actions">
+        <button class="btn-checkout" id="btn-checkout" disabled>
+          ✅ Checkout
+        </button>
+        <button class="btn-reset" id="btn-reset">
+          🗑️ Reset
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ══════════════════════════════════════════
+       MODAL: Konfirmasi Checkout
+  ══════════════════════════════════════════ -->
+  <dialog class="checkout-dialog" id="checkout-dialog" aria-modal="true">
+    <div class="dialog-inner">
+      <div class="dialog-icon">🎉</div>
+      <h2>Transaksi Selesai!</h2>
+      <div class="dialog-summary" id="dialog-summary"></div>
+      <div class="dialog-actions">
+        <button class="btn-print" id="btn-print">🖨️ Cetak Struk</button>
+        <button class="btn-new" id="btn-new">➕ Pesanan Baru</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ══════════════════════════════════════════
+       MODAL: Rekap Penjualan Harian
+  ══════════════════════════════════════════ -->
+  <dialog class="rekap-dialog" id="rekap-dialog" aria-modal="true">
+    <div class="rekap-inner">
+      <div class="rekap-header">
+        <div>
+          <h2>📊 Rekap Penjualan</h2>
+          <p id="rekap-date" class="rekap-subhead"></p>
+        </div>
+        <button class="btn-close-rekap" id="btn-close-rekap" aria-label="Tutup">✕</button>
+      </div>
+
+      <!-- Summary cards -->
+      <div class="rekap-cards">
+        <div class="rekap-card">
+          <span class="rekap-card-label">Total Transaksi</span>
+          <strong id="rekap-total-trx">0</strong>
+        </div>
+        <div class="rekap-card">
+          <span class="rekap-card-label">Total Omzet</span>
+          <strong id="rekap-total-omzet">Rp 0</strong>
+        </div>
+        <div class="rekap-card">
+          <span class="rekap-card-label">Total PPN</span>
+          <strong id="rekap-total-ppn">Rp 0</strong>
+        </div>
+      </div>
+
+      <!-- Top items -->
+      <div class="rekap-section">
+        <h3>🏆 Produk Terlaris</h3>
+        <div id="rekap-top-items" class="rekap-top-list"></div>
+      </div>
+
+      <!-- Transaction history -->
+      <div class="rekap-section">
+        <h3>🧾 Riwayat Transaksi</h3>
+        <div id="rekap-history" class="rekap-history-list"></div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="rekap-actions">
+        <button class="btn-export-csv" id="btn-export-csv">📥 Ekspor ke CSV (Excel)</button>
+        <button class="btn-clear-history" id="btn-clear-history">🗑️ Hapus Riwayat</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ══════════════════════════════════════════
+       TOAST NOTIFICATION
+  ══════════════════════════════════════════ -->
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+  <!-- ══════════════════════════════════════════
+       PRINT RECEIPT (hidden, only for print)
+  ══════════════════════════════════════════ -->
+  <div class="print-receipt" id="print-receipt"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
