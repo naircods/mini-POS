@@ -3,7 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kasir Mini Cafe ☕</title>
+  <meta name="color-scheme" content="dark light" />
+  <title>Ruang Seduh — Coffee &amp; POS</title>
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('ruang_seduh_theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -15,16 +26,41 @@
     <div class="header-brand">
       <span class="header-icon">☕</span>
       <div>
-        <h1>Kasir Mini Cafe</h1>
-        <p class="header-sub">Point of Sales System</p>
+        <h1>Ruang Seduh</h1>
+        <p class="header-sub">Specialty Coffee &amp; Kitchen</p>
       </div>
     </div>
-    <div class="header-actions">
-      <button class="btn-rekap" id="btn-open-rekap" title="Lihat Rekap Penjualan">
-        📊 Rekap Penjualan
-      </button>
+    <div class="header-right">
+      <div class="header-time" id="live-clock"></div>
+      <div class="header-actions">
+        <button class="btn-rekap" id="btn-open-rekap" type="button" title="Lihat Rekap Penjualan">
+          Rekap Penjualan
+        </button>
+        <button
+          class="btn-theme"
+          id="btn-theme"
+          type="button"
+          title="Aktifkan Mode Terang"
+          aria-label="Aktifkan Mode Terang"
+          aria-pressed="false"
+        >
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
     </div>
-    <div class="header-time" id="live-clock"></div>
   </header>
 
   <!-- ══════════════════════════════════════════
@@ -41,7 +77,7 @@
           type="search"
           id="menu-search"
           class="catalog-search"
-          placeholder="🔍  Cari menu..."
+          placeholder="Cari menu..."
           autocomplete="off"
         />
       </div>
@@ -49,12 +85,12 @@
       <!-- Category tabs -->
       <nav class="category-tabs" role="tablist" aria-label="Kategori Menu">
         <button class="tab-btn active" role="tab" data-category="all">Semua</button>
-        <button class="tab-btn coffee"     role="tab" data-category="coffee">☕ Coffee</button>
-        <button class="tab-btn non-coffee" role="tab" data-category="non-coffee">🧃 Non-Coffee</button>
-        <button class="tab-btn yakult"     role="tab" data-category="yakult">🥤 Yakult</button>
-        <button class="tab-btn manual"     role="tab" data-category="manual">🫖 Manual Brew</button>
-        <button class="tab-btn side-dish"  role="tab" data-category="side-dish">🍟 Side Dish</button>
-        <button class="tab-btn food"       role="tab" data-category="food">🍛 Food</button>
+        <button class="tab-btn coffee"     role="tab" data-category="coffee">Coffee</button>
+        <button class="tab-btn non-coffee" role="tab" data-category="non-coffee">Non-Coffee</button>
+        <button class="tab-btn yakult"     role="tab" data-category="yakult">Yakult</button>
+        <button class="tab-btn manual"     role="tab" data-category="manual">Manual Brew</button>
+        <button class="tab-btn side-dish"  role="tab" data-category="side-dish">Side Dish</button>
+        <button class="tab-btn food"       role="tab" data-category="food">Food</button>
       </nav>
 
       <!-- Menu grid -->
@@ -66,15 +102,26 @@
 
       <!-- Identitas Pesanan -->
       <div class="receipt-identity">
-        <h2 class="receipt-title">🧾 Struk Pesanan</h2>
-        <div class="identity-row">
-          <label for="customer-name">Nama / Meja</label>
-          <input
-            type="text"
-            id="customer-name"
-            placeholder="cth. Andi / Meja 3"
-            autocomplete="off"
-          />
+        <h2 class="receipt-title">Struk Pesanan</h2>
+        <div class="identity-fields">
+          <div class="identity-row">
+            <label for="customer-name">Nama / Meja</label>
+            <input
+              type="text"
+              id="customer-name"
+              placeholder="cth. Andi / Meja 3"
+              autocomplete="off"
+            />
+          </div>
+          <div class="identity-row">
+            <label for="order-note">Catatan Pesanan</label>
+            <textarea
+              id="order-note"
+              rows="1"
+              placeholder="cth. Take away, es terpisah, tanpa sedotan..."
+              autocomplete="off"
+            ></textarea>
+          </div>
         </div>
       </div>
 
@@ -82,7 +129,6 @@
       <div class="receipt-items-wrap">
         <div class="receipt-items" id="receipt-items">
           <div class="receipt-empty" id="receipt-empty">
-            <span>🛒</span>
             <p>Belum ada pesanan.<br/>Pilih menu di sebelah kiri.</p>
           </div>
         </div>
@@ -137,10 +183,10 @@
       <!-- Action Buttons -->
       <div class="receipt-actions">
         <button class="btn-checkout" id="btn-checkout" disabled>
-          ✅ Checkout
+          Checkout
         </button>
         <button class="btn-reset" id="btn-reset">
-          🗑️ Reset
+          Reset
         </button>
       </div>
     </aside>
@@ -151,12 +197,11 @@
   ══════════════════════════════════════════ -->
   <dialog class="checkout-dialog" id="checkout-dialog" aria-modal="true">
     <div class="dialog-inner">
-      <div class="dialog-icon">🎉</div>
       <h2>Transaksi Selesai!</h2>
       <div class="dialog-summary" id="dialog-summary"></div>
       <div class="dialog-actions">
-        <button class="btn-print" id="btn-print">🖨️ Cetak Struk</button>
-        <button class="btn-new" id="btn-new">➕ Pesanan Baru</button>
+        <button class="btn-print" id="btn-print">Cetak Struk</button>
+        <button class="btn-new" id="btn-new">Pesanan Baru</button>
       </div>
     </div>
   </dialog>
@@ -168,7 +213,7 @@
     <div class="rekap-inner">
       <div class="rekap-header">
         <div>
-          <h2>📊 Rekap Penjualan</h2>
+          <h2>Rekap Penjualan</h2>
           <p id="rekap-date" class="rekap-subhead"></p>
         </div>
         <button class="btn-close-rekap" id="btn-close-rekap" aria-label="Tutup">✕</button>
@@ -192,20 +237,20 @@
 
       <!-- Top items -->
       <div class="rekap-section">
-        <h3>🏆 Produk Terlaris</h3>
+        <h3>Produk Terlaris</h3>
         <div id="rekap-top-items" class="rekap-top-list"></div>
       </div>
 
       <!-- Transaction history -->
       <div class="rekap-section">
-        <h3>🧾 Riwayat Transaksi</h3>
+        <h3>Riwayat Transaksi</h3>
         <div id="rekap-history" class="rekap-history-list"></div>
       </div>
 
       <!-- Action buttons -->
       <div class="rekap-actions">
-        <button class="btn-export-csv" id="btn-export-csv">📥 Ekspor ke CSV (Excel)</button>
-        <button class="btn-clear-history" id="btn-clear-history">🗑️ Hapus Riwayat</button>
+        <button class="btn-export-csv" id="btn-export-csv">Ekspor ke CSV (Excel)</button>
+        <button class="btn-clear-history" id="btn-clear-history">Hapus Riwayat</button>
       </div>
     </div>
   </dialog>

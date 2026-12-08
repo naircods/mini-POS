@@ -1,5 +1,5 @@
-# ☕ Kasir Mini Cafe — POS System  
-**v2.0** — dengan PPN 10%, Riwayat Transaksi & Ekspor CSV
+# ☕ Ruang Seduh — Specialty Coffee & Kitchen POS System  
+**v2.0** — dengan PPN 10%, Catatan Pesanan, Riwayat Transaksi & Ekspor CSV
 
 Aplikasi Point of Sales (POS) berbasis browser untuk kasir dan barista cafe. Tidak memerlukan instalasi, database, atau koneksi internet — cukup buka file HTML di browser.
 
@@ -9,20 +9,20 @@ Aplikasi Point of Sales (POS) berbasis browser untuk kasir dan barista cafe. Tid
 
 ```
 ┌─────────────────────────────┬──────────────────────┐
-│  ☕ KASIR MINI CAFE         │  Waktu Real-time      │
+│  ☕ RUANG SEDUH             │  Waktu Real-time      │
 ├──────────────────────────────┴──────────────────────┤
 │ [🔍 Cari menu...]                                   │
 │ [Semua] [☕ Coffee] [🧃 Non-Coffee] [🍛 Makan] ...  │
 │                              │  🧾 Struk Pesanan    │
 │  ┌────┐ ┌────┐ ┌────┐       │  Nama / Meja: ____   │
-│  │☕  │ │🥛  │ │🧋  │       │                      │
-│  │Latte│ │F.White│ │BSS│    │  • Latte ×2  Rp54rb  │
-│  └────┘ └────┘ └────┘       │  • Dimsum    Rp25rb  │
-│                              │  ─────────────────── │
-│  ┌────┐ ┌────┐               │  Subtotal: Rp 79.000 │
-│  │🥟  │ │🍟  │               │  Diskon: 0%          │
-│  │Dimsum│ │Fries│            │  TOTAL: Rp 79.000    │
-│  └────┘ └────┘               │  Bayar: [________]  │
+│  │Latte│ │F.White│ │BSS│    │  Catatan: ________   │
+│  └────┘ └────┘ └────┘       │  • Latte ×2 [📝] 54rb│
+│                              │  • Dimsum [📝]  25rb│
+│  ┌────┐ ┌────┐               │  ─────────────────── │
+│  │Dimsum│ │Fries│            │  Subtotal: Rp 79.000 │
+│  └────┘ └────┘               │  Diskon: 0%          │
+│                              │  TOTAL: Rp 79.000    │
+│                              │  Bayar: [________]  │
 │                              │  Kembalian: Rp 0     │
 │                              │  [✅ Checkout] [🗑️]  │
 └─────────────────────────────┴──────────────────────┘
@@ -83,8 +83,11 @@ kasir-mini-cafe/
 - Harga per item dihitung otomatis berdasarkan kuantitas
 - Animasi slide saat item ditambahkan
 
-### 3. Identitas Pesanan
+### 3. Identitas & Catatan Pesanan
 - Kolom **Nama / Meja** di atas struk (contoh: `Andi` atau `Meja 3`)
+- Kolom **Catatan Pesanan** untuk keterangan tambahan pesanan secara keseluruhan (contoh: `Take away, es terpisah`)
+- Tombol **📝** pada setiap item di struk untuk menambahkan catatan per item (contoh: `less sugar`, `extra shot`)
+- Semua catatan tampil di dialog Checkout, struk cetak, riwayat Rekap Penjualan, dan file ekspor CSV
 
 ### 4. Kalkulasi Otomatis — PPN 10% Otomatis
 - **Subtotal** — dijumlahkan real-time dari semua item di cart
@@ -145,11 +148,11 @@ Buka file **`app.js`** dan edit array `MENU` di bagian atas:
 
 ```js
 const MENU = [
-  // Format: { id, name, emoji, price, category }
-  { id: 'C01', name: 'Espresso', emoji: '☕', price: 20000, category: 'coffee' },
-  { id: 'N01', name: 'Matcha Latte', emoji: '🍵', price: 30000, category: 'non-coffee' },
-  { id: 'F01', name: 'Nasi Goreng', emoji: '🍳', price: 32000, category: 'food' },
-  { id: 'S01', name: 'Dimsum Mix', emoji: '🥟', price: 25000, category: 'snack' },
+  // Format: { id, name, price, category }
+  { id: 'C01', name: 'Espresso', price: 20000, category: 'coffee' },
+  { id: 'N01', name: 'Matcha Latte', price: 30000, category: 'non-coffee' },
+  { id: 'F01', name: 'Nasi Goreng', price: 32000, category: 'food' },
+  { id: 'S01', name: 'Dimsum Mix', price: 25000, category: 'side-dish' },
   // Tambah item baru di sini...
 ];
 ```
